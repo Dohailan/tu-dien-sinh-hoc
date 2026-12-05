@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Từ điển Sinh học Việt – Anh – Lào</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Sans+Lao:wght@400;600&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: calm reference book, clinical and trustworthy
+   IDEA: a botanical herbarium index card — headword, three tongues, a pressed specimen
+   PICTURE: the working lookup itself: big search, list of cards, open entry card with plate
+   COLOUR and TYPE: leaf green field, paper white, one ochre accent; Literata + Noto Sans Lao
+   LAYOUT: green band with search; list left, entry card right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#101512);--card:light-dark(#fff,#18201b);--ink:light-dark(#1b241e,#e7efe8);--mut:light-dark(#5b6a60,#9fb0a4);--line:light-dark(#dfe5dc,#2a352e);--leaf:light-dark(#1f5f36,#2c7a48);--leaf2:light-dark(#e6f0e4,#1c2b21);--och:light-dark(#b5651d,#e39a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,"Noto Sans Lao",Georgia,serif;overflow-x:clip}
+.lo{font-family:"Noto Sans Lao","Phetsarath OT",sans-serif}
+.ui{font-family:Inter,"Noto Sans Lao",system-ui,sans-serif}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--och);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--leaf);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 22px}
+.top h1{margin:0;font-size:clamp(28px,4.5vw,44px);line-height:1.08;font-weight:600;text-wrap:balance}
+.top p{margin:8px 0 18px;opacity:.9}
+.srch{display:flex;gap:10px;flex-wrap:wrap;max-width:1240px}
+.srch input{flex:1 1 280px;min-height:52px;border:0;border-radius:10px;padding:0 16px;font-size:18px;background:#fff;color:#1b241e}
+.seg{display:flex;background:rgba(255,255,255,.15);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;color:#fff;min-height:44px;padding:0 14px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:var(--leaf);font-weight:600}
+.note{font-size:13px;opacity:.85;margin-top:12px}
+</style>
+<header class="top">
+  <h1>Từ điển thuật ngữ Sinh lý thực vật</h1>
+  <p>Việt · English · <span class="lo">ລາວ</span> — tra theo khái niệm, tiếng Anh làm cầu nối</p>
+  <div class="srch ui">
+    <input id="q" type="search" placeholder="Gõ thuật ngữ tiếng Việt, English hoặc ພາສາລາວ…" aria-label="Tìm thuật ngữ" autocomplete="off">
+    <div class="seg" role="group" aria-label="Ngôn ngữ đầu mục">
+      <button data-l="vi" aria-pressed="true">Việt</button><button data-l="en" aria-pressed="false">English</button><button data-l="lo" aria-pressed="false" class="lo">ລາວ</button>
+    </div>
+  </div>
+  <div class="note ui" id="srcnote">Dữ liệu mẫu (demo, 33 mục). Thuật ngữ tiếng Lào là bản đề xuất, chưa được người bản ngữ duyệt.</div>
+</header>
+
+<style>
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);max-width:1340px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.bar select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;margin-left:auto}
+.cnt{font-size:13px;color:var(--mut)}
+</style>
+<nav class="bar ui" id="bar" aria-label="Lọc"></nav>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding:20px max(5vw,16px) 40px;max-width:1340px}
+.list{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 40px);overflow:auto;padding-right:4px}
+.it{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer}
+.it:hover{border-color:var(--leaf)}.it[aria-current=true]{border-color:var(--leaf);box-shadow:inset 4px 0 0 var(--leaf)}
+.it b{font-size:17px;font-weight:600}.it small{display:block;color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.empty{color:var(--mut);padding:20px;border:1px dashed var(--line);border-radius:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,30px);align-self:start;position:sticky;top:16px}
+.meta{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 18px}
+.terms div{border-top:3px solid var(--leaf);padding-top:8px}
+.terms span{display:block;font-size:13px;color:var(--mut)}
+.terms strong{font-size:clamp(19px,2.2vw,24px);line-height:1.2;font-weight:600}
+.badge{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--leaf2)}
+.def{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 14px;margin:0}
+.def dt{font-size:13px;color:var(--mut);padding-top:3px}.def dd{margin:0 0 8px}
+.miss{color:var(--och);font-style:italic}
+.rel button{margin:0 6px 6px 0}
+figure{margin:16px 0 0}figure img{width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:13px;color:var(--mut)}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.list{max-height:none}.card{position:static}.terms{grid-template-columns:minmax(0,1fr)}.def{grid-template-columns:minmax(0,1fr)}.def dt{padding:0}.bar select{margin-left:0}}
+</style>
+<main class="wrap">
+  <div class="list ui" id="list" aria-label="Danh sách thuật ngữ"></div>
+  <article class="card" id="card" aria-live="polite"></article>
+</main>
+
+<style>
+.rv{padding:clamp(24px,4vw,48px) max(5vw,16px);border-top:1px solid var(--line)}
+.rv h2{margin:0 0 6px;font-size:26px}.rv>p{max-width:820px;margin:0 0 16px}
+.rvl{display:flex;flex-direction:column;gap:14px;max-width:1100px}
+.rvi{background:var(--card);border:1px solid var(--line);border-left:4px solid #2f6fb0;border-radius:10px;padding:14px 18px}
+.rvi h3{margin:0 0 8px;font-size:19px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.rvi h3 small{font-size:13px;color:var(--mut);font-weight:400}
+.rvi p{margin:6px 0}.rvi .k{font-size:13px;color:var(--mut);display:block}
+.rvi .lo{font-size:18px;line-height:1.8}
+.gyl{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:9px;background:#2f6fb0;color:#fff;text-decoration:none;font:600 15px Inter,sans-serif;margin-top:8px}
+.gyl:hover{filter:brightness(1.1)}
+.note-in{width:100%;min-height:64px;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Lao",sans-serif;resize:vertical}
+.note-in:not(:placeholder-shown){border-color:#2f6fb0;background:var(--card)}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.who input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);color:var(--ink);flex:0 1 320px}
+.send{position:sticky;bottom:0;margin-top:18px;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;max-width:1100px}
+</style>
+<section class="rv" id="gop-y">
+  <h2>Bản dịch thử – mời góp ý</h2>
+  <p class="ui">Các định nghĩa tiếng Lào dưới đây là bản dịch thử từ tiếng Anh, <b>chưa được người bản ngữ kiểm tra</b>. Bấm <b>“Góp ý”</b> ở mục muốn sửa: một biểu mẫu ngắn mở ra, mã thuật ngữ đã điền sẵn, chỉ cần gõ góp ý (tiếng Lào hoặc tiếng Việt) rồi bấm Gửi. Không cần đăng nhập. Nút Góp ý cũng có ở trang chi tiết của mọi thuật ngữ.</p>
+  <div class="rvl" id="rvl"></div>
+</section>
+
+<style>
+.data{background:var(--leaf2);padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.data h2{margin:0 0 6px;font-size:26px}
+.data .row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.btn{min-height:44px;border-radius:9px;border:1px solid var(--leaf);background:var(--leaf);color:#fff;padding:0 16px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--leaf)}
+.msg{font-size:14px;color:var(--och);min-height:1.4em}
+table{border-collapse:collapse;width:100%;max-width:1100px;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--leaf);color:#fff;font-weight:600}
+#notesout,#csvout{width:100%;max-width:1100px;height:140px;font:13px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<section class="data ui" id="du-lieu">
+  <h2>Quản lý dữ liệu</h2>
+  <p>Điền thuật ngữ vào file Excel mẫu (đúng tên cột như bảng dưới), rồi chọn file để xem trước trên trình duyệt này. Muốn cập nhật cho mọi người cùng xem, gửi file cho Claude để đăng lại trang.</p>
+  <div class="row">
+    <label class="btn" for="file" style="display:inline-flex;align-items:center">Nhập file Excel / CSV</label>
+    <input id="file" type="file" accept=".xlsx,.xls,.csv" hidden>
+    <button class="btn alt" id="reset">Khôi phục dữ liệu mẫu</button>
+    <button class="btn alt" id="copy">Sao chép dữ liệu dạng CSV</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <textarea id="csvout" hidden readonly aria-label="Dữ liệu CSV"></textarea>
+  <h3>Các cột dữ liệu</h3>
+  <table class="stack"><thead><tr><th>Tên cột</th><th>Nội dung</th></tr></thead><tbody id="cols"></tbody></table>
+</section>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const SEED=[{"ma": "TN-01", "chuong": "Trao đổi nước", "vi": "Thoát hơi nước", "en": "Transpiration", "lo": "ການຄາຍນ້ຳ", "loai": "Thuần Lào", "tt": "Mời góp ý", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Sự mất nước của cây vào khí quyển dưới dạng hơi, chủ yếu qua khí khổng ở lá; tạo động lực kéo nước từ rễ lên và giúp hạ nhiệt cho lá.", "dnen": "The loss of water vapour from plant surfaces, mainly through stomata; it drives the upward pull of water and cools the leaves.", "dnlo": "ການສູນເສຍນ້ຳຂອງພືດອອກສູ່ບັນຍາກາດໃນຮູບແບບອາຍນ້ຳ, ສ່ວນໃຫຍ່ຜ່ານປາກໃບ; ເປັນແຮງດຶງນ້ຳຈາກຮາກຂຶ້ນໄປ ແລະ ຊ່ວຍໃຫ້ໃບເຢັນລົງ.", "nc": "Vào buổi trưa nắng, cường độ thoát hơi nước của cây tăng mạnh.", "pb": "Khác ứ giọt (nước thoát ra ở dạng lỏng, không phải hơi).", "lq": "TN-02;TN-10", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": "Sự mất nước của cây ra khí quyển ở dạng hơi nước, phần lớn qua khí khổng; là lực kéo nước từ rễ lên và giúp lá mát đi."}, {"ma": "TN-02", "chuong": "Trao đổi nước", "vi": "Khí khổng", "en": "Stoma (số nhiều: stomata)", "lo": "ປາກໃບ", "loai": "Thuần Lào", "tt": "Mời góp ý", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Lỗ nhỏ trên biểu bì lá, được giới hạn bởi hai tế bào hạt đậu; là cửa trao đổi khí (CO₂, O₂) và thoát hơi nước.", "dnen": "A pore in the leaf epidermis bordered by two guard cells, through which gases are exchanged and water vapour escapes.", "dnlo": "ຮູນ້ອຍໆຢູ່ຊັ້ນຜິວຂອງໃບ, ອ້ອມຮອບດ້ວຍຈຸລັງຄຸມສອງໜ່ວຍ; ເປັນທາງແລກປ່ຽນອາຍແກັສ (CO₂, O₂) ແລະ ທາງຄາຍນ້ຳ.", "nc": "Khí khổng mở khi tế bào hạt đậu trương nước.", "pb": "Khác thủy khổng (lỗ ở mép lá, không đóng mở, nơi xảy ra ứ giọt).", "lq": "TN-03;TN-01", "anh": "img/khi-khong.svg", "nguonanh": "Minh họa tự vẽ (demo)", "duyet": "", "ngay": "", "gclo": "Lỗ nhỏ ở lớp biểu bì của lá, bao quanh bởi hai tế bào bảo vệ; là đường trao đổi khí (CO₂, O₂) và đường thoát hơi nước."}, {"ma": "TN-03", "chuong": "Trao đổi nước", "vi": "Tế bào hạt đậu (tế bào bảo vệ)", "en": "Guard cell", "lo": "ຈຸລັງຄຸມ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Một trong hai tế bào hình hạt đậu bao quanh khí khổng; thay đổi sức trương nước để đóng, mở khí khổng.", "dnen": "One of a pair of bean-shaped cells surrounding a stoma; changes in their turgor open and close the pore.", "dnlo": "", "nc": "Thành trong của tế bào hạt đậu dày hơn thành ngoài.", "pb": "", "lq": "TN-02;TN-08", "anh": "img/khi-khong.svg", "nguonanh": "Minh họa tự vẽ (demo)", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-04", "chuong": "Trao đổi nước", "vi": "Lông hút", "en": "Root hair", "lo": "ຂົນຮາກ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Tế bào biểu bì rễ kéo dài thành sợi mảnh, làm tăng diện tích tiếp xúc với đất để hút nước và ion khoáng.", "dnen": "A thin tubular outgrowth of a root epidermal cell that increases the surface area for water and mineral uptake.", "dnlo": "", "nc": "Lông hút dễ gãy và tiêu biến trong môi trường quá ưu trương, quá chua hoặc thiếu oxi.", "pb": "Khác chóp rễ (bộ phận che chở đầu rễ).", "lq": "TN-07;TN-09", "anh": "img/long-hut.svg", "nguonanh": "Minh họa tự vẽ (demo)", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-05", "chuong": "Trao đổi nước", "vi": "Mạch gỗ", "en": "Xylem", "lo": "ທໍ່ລຳລຽງນ້ຳ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Mô dẫn vận chuyển nước và ion khoáng từ rễ lên các bộ phận trên mặt đất; gồm quản bào và mạch ống là các tế bào chết.", "dnen": "Vascular tissue that conducts water and dissolved minerals upward from the roots; its conducting cells (tracheids, vessel elements) are dead at maturity.", "dnlo": "", "nc": "Dòng mạch gỗ đi một chiều từ rễ lên lá.", "pb": "Khác mạch rây (dẫn chất hữu cơ, tế bào sống).", "lq": "TN-06;TN-07", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-06", "chuong": "Trao đổi nước", "vi": "Mạch rây", "en": "Phloem", "lo": "ທໍ່ລຳລຽງອາຫານ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Mô dẫn vận chuyển sản phẩm quang hợp (chủ yếu saccarozơ) từ lá đến các cơ quan sử dụng hoặc dự trữ; gồm ống rây và tế bào kèm.", "dnen": "Vascular tissue that transports photosynthetic products, mainly sucrose, from leaves to sites of use or storage; made of sieve tubes and companion cells.", "dnlo": "", "nc": "Khoanh vỏ một đoạn thân làm phần trên chỗ khoanh phình to vì mạch rây bị cắt.", "pb": "Khác mạch gỗ (dẫn nước, khoáng).", "lq": "TN-05", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-07", "chuong": "Trao đổi nước", "vi": "Áp suất rễ", "en": "Root pressure", "lo": "ແຮງດັນຮາກ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Lực đẩy nước từ rễ lên thân, sinh ra do rễ hút ion khoáng chủ động làm thế nước trong mạch gỗ rễ giảm; biểu hiện qua hiện tượng ứ giọt và rỉ nhựa.", "dnen": "Positive pressure in root xylem created by active uptake of mineral ions, which pushes water upward; seen as guttation and sap exudation.", "dnlo": "", "nc": "Cắt ngang thân cây cà chua gần gốc, nhựa rỉ ra ở mặt cắt là do áp suất rễ.", "pb": "Là động lực đầu dưới; lực hút do thoát hơi nước là động lực đầu trên.", "lq": "TN-10;TN-05", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-08", "chuong": "Trao đổi nước", "vi": "Áp suất trương nước", "en": "Turgor pressure", "lo": "ແຮງດັນເຕັ່ງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Áp suất do khối nguyên sinh chất hút nước, trương lên và ép vào thành tế bào; giúp tế bào và cơ quan non giữ được độ cứng.", "dnen": "The pressure exerted by the swollen protoplast against the cell wall after water uptake; it keeps cells and young organs firm.", "dnlo": "", "nc": "Cây héo khi áp suất trương nước trong tế bào giảm.", "pb": "Khác áp suất thẩm thấu (khả năng hút nước của dung dịch) và áp suất thủy tĩnh nói chung.", "lq": "TN-09;TN-03", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-09", "chuong": "Trao đổi nước", "vi": "Thẩm thấu", "en": "Osmosis", "lo": "ອອສໂມຊິສ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Sự khuếch tán của nước qua màng bán thấm từ nơi có thế nước cao đến nơi có thế nước thấp.", "dnen": "The diffusion of water across a selectively permeable membrane from higher to lower water potential.", "dnlo": "", "nc": "Nước đi vào tế bào lông hút theo cơ chế thẩm thấu.", "pb": "", "lq": "TN-04;TN-08", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "TN-10", "chuong": "Trao đổi nước", "vi": "Ứ giọt", "en": "Guttation", "lo": "ການຄາຍນ້ຳເປັນຢົດ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Hiện tượng nước ứ thành giọt ở mép lá qua thủy khổng khi độ ẩm không khí cao, do áp suất rễ đẩy lên.", "dnen": "The exudation of liquid water droplets from leaf margins through hydathodes, caused by root pressure when the air is humid.", "dnlo": "", "nc": "Sáng sớm thấy giọt nước ở mép lá lúa, lá khoai môn.", "pb": "Khác giọt sương (hơi nước ngưng tụ từ không khí).", "lq": "TN-07;TN-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "KH-01", "chuong": "Dinh dưỡng khoáng", "vi": "Nguyên tố đa lượng", "en": "Macronutrient", "lo": "ທາດອາຫານຫຼັກ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Nguyên tố dinh dưỡng thiết yếu cây cần với lượng lớn (≥ 100 mg/kg chất khô): C, H, O, N, P, K, S, Ca, Mg.", "dnen": "An essential element required in large amounts (at least 100 mg per kg of dry matter): C, H, O, N, P, K, S, Ca, Mg.", "dnlo": "", "nc": "Nitơ là nguyên tố đa lượng quan trọng nhất đối với sinh trưởng của cây.", "pb": "Khác nguyên tố vi lượng.", "lq": "KH-02;KH-04", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "KH-02", "chuong": "Dinh dưỡng khoáng", "vi": "Nguyên tố vi lượng", "en": "Micronutrient", "lo": "ທາດອາຫານເສີມ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Nguyên tố dinh dưỡng thiết yếu cây cần với lượng rất nhỏ (≤ 100 mg/kg chất khô): Fe, Mn, B, Cl, Zn, Cu, Mo, Ni.", "dnen": "An essential element required in very small amounts (up to 100 mg per kg of dry matter): Fe, Mn, B, Cl, Zn, Cu, Mo, Ni.", "dnlo": "", "nc": "Thiếu molipđen làm giảm khả năng cố định nitơ của cây họ Đậu.", "pb": "Cần người duyệt xác nhận: tiếng Lào có thể dùng từ khác cho “vi lượng”.", "lq": "KH-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "KH-03", "chuong": "Dinh dưỡng khoáng", "vi": "Cố định nitơ", "en": "Nitrogen fixation", "lo": "ການຕຶງໄນໂຕຣເຈນ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Quá trình khử N₂ trong không khí thành NH₃ nhờ enzim nitrogenaza của một số vi khuẩn (Rhizobium, vi khuẩn lam…).", "dnen": "The reduction of atmospheric N₂ to NH₃ by the nitrogenase enzyme of certain bacteria such as Rhizobium and cyanobacteria.", "dnlo": "", "nc": "Nốt sần ở rễ cây đậu chứa vi khuẩn cố định nitơ.", "pb": "", "lq": "KH-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "KH-04", "chuong": "Dinh dưỡng khoáng", "vi": "Phân bón", "en": "Fertilizer", "lo": "ຝຸ່ນ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Chất cung cấp nguyên tố dinh dưỡng cho cây trồng, bón vào đất hoặc phun lên lá.", "dnen": "A substance applied to soil or leaves to supply plant nutrients.", "dnlo": "", "nc": "Bón phân hợp lí: đúng loại, đủ lượng, đúng lúc, đúng cách.", "pb": "", "lq": "KH-01;KH-02", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "QH-01", "chuong": "Quang hợp", "vi": "Quang hợp", "en": "Photosynthesis", "lo": "ການສັງເຄາະແສງ", "loai": "Thuần Lào", "tt": "Mời góp ý", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Quá trình lá cây dùng năng lượng ánh sáng được diệp lục hấp thụ để tổng hợp cacbohiđrat từ CO₂ và H₂O, giải phóng O₂.", "dnen": "The process by which plants use light energy absorbed by chlorophyll to make carbohydrates from CO₂ and water, releasing O₂.", "dnlo": "ຂະບວນການທີ່ພືດໃຊ້ພະລັງງານແສງທີ່ຄລໍໂຣຟີລດູດຊຶມໄວ້ ເພື່ອສັງເຄາະຄາໂບໄຮເດຣດຈາກ CO₂ ແລະ ນ້ຳ, ແລະ ປ່ອຍ O₂ ອອກມາ.", "nc": "6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O (ánh sáng, diệp lục).", "pb": "", "lq": "QH-02;QH-04;QH-05", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": "Quá trình cây dùng năng lượng ánh sáng do diệp lục hấp thụ để tổng hợp cacbohiđrat từ CO₂ và nước, và giải phóng O₂."}, {"ma": "QH-02", "chuong": "Quang hợp", "vi": "Lục lạp", "en": "Chloroplast", "lo": "ຄລໍໂຣພລາສ", "loai": "Phiên âm – vay mượn", "tt": "Mời góp ý", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Bào quan có màng kép, chứa diệp lục, là nơi diễn ra quang hợp; bên trong có tilacoit xếp thành grana và chất nền (stroma).", "dnen": "A double-membrane organelle containing chlorophyll where photosynthesis occurs; it contains thylakoids stacked into grana and a stroma.", "dnlo": "ອົງປະກອບນ້ອຍຂອງຈຸລັງທີ່ມີເຍື່ອຫຸ້ມສອງຊັ້ນ, ບັນຈຸຄລໍໂຣຟີລ, ເປັນບ່ອນເກີດການສັງເຄາະແສງ; ພາຍໃນມີໄທລາຄອຍ (thylakoid) ຊ້ອນກັນເປັນກຣານາ (grana) ແລະ ມີສະໂຕຣມາ (stroma).", "nc": "Tế bào mô giậu chứa nhiều lục lạp.", "pb": "", "lq": "QH-03;QH-04;QH-05", "anh": "img/luc-lap.svg", "nguonanh": "Minh họa tự vẽ (demo)", "duyet": "", "ngay": "", "gclo": "Thành phần nhỏ của tế bào có màng bọc hai lớp, chứa diệp lục, là nơi diễn ra quang hợp; bên trong có tilacoit xếp chồng thành grana và có chất nền stroma. (Lưu ý: “ອົງປະກອບນ້ອຍຂອງຈຸລັງ” là cách diễn đạt tạm cho “bào quan”, cần người duyệt chọn thuật ngữ chuẩn.)"}, {"ma": "QH-03", "chuong": "Quang hợp", "vi": "Diệp lục", "en": "Chlorophyll", "lo": "ຄລໍໂຣຟີລ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Sắc tố màu lục trong lục lạp, hấp thụ mạnh ánh sáng đỏ và xanh tím; diệp lục a trực tiếp chuyển hóa năng lượng ánh sáng.", "dnen": "The green pigment of chloroplasts that strongly absorbs red and blue-violet light; chlorophyll a directly converts light energy.", "dnlo": "", "nc": "Lá có màu lục vì diệp lục không hấp thụ ánh sáng lục.", "pb": "Khác carotenoit (sắc tố phụ màu vàng, da cam).", "lq": "QH-02;QH-08", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "QH-04", "chuong": "Quang hợp", "vi": "Pha sáng", "en": "Light-dependent reactions", "lo": "ປະຕິກິລິຍາແສງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Giai đoạn quang hợp diễn ra ở màng tilacoit, chuyển năng lượng ánh sáng thành ATP và NADPH; giải phóng O₂ từ quang phân li nước.", "dnen": "The stage of photosynthesis in the thylakoid membranes that converts light energy into ATP and NADPH and releases O₂ from water splitting.", "dnlo": "", "nc": "O₂ trong quang hợp có nguồn gốc từ nước ở pha sáng.", "pb": "Khác pha tối (chu trình Calvin, ở chất nền).", "lq": "QH-05;QH-02", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "QH-05", "chuong": "Quang hợp", "vi": "Chu trình Calvin", "en": "Calvin cycle", "lo": "ວົງຈອນຄາວິນ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Chuỗi phản ứng ở chất nền lục lạp cố định CO₂ nhờ enzim RuBisCO, dùng ATP và NADPH của pha sáng để tạo đường.", "dnen": "The series of reactions in the chloroplast stroma that fixes CO₂ via RuBisCO and uses ATP and NADPH from the light reactions to make sugar.", "dnlo": "", "nc": "Sản phẩm đầu tiên của chu trình Calvin là APG (3C).", "pb": "", "lq": "QH-04;QH-06;HH-04", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "QH-06", "chuong": "Quang hợp", "vi": "Thực vật C4", "en": "C4 plant", "lo": "ພືດ C4", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Thực vật có sản phẩm cố định CO₂ đầu tiên là hợp chất 4 cacbon; cố định CO₂ ở tế bào mô giậu và thực hiện chu trình Calvin ở tế bào bao bó mạch.", "dnen": "A plant whose first CO₂-fixation product is a four-carbon compound, with initial fixation in mesophyll cells and the Calvin cycle in bundle-sheath cells.", "dnlo": "", "nc": "Ngô, mía, cao lương là thực vật C4.", "pb": "Khác thực vật C3 và thực vật CAM.", "lq": "QH-05;HH-04", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "QH-07", "chuong": "Quang hợp", "vi": "Điểm bù ánh sáng", "en": "Light compensation point", "lo": "ຈຸດຊົດເຊີຍແສງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Cường độ ánh sáng tại đó cường độ quang hợp bằng cường độ hô hấp.", "dnen": "The light intensity at which the rate of photosynthesis equals the rate of respiration.", "dnlo": "", "nc": "Cây ưa bóng có điểm bù ánh sáng thấp hơn cây ưa sáng.", "pb": "Khác điểm bão hòa ánh sáng.", "lq": "QH-01;HH-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "QH-08", "chuong": "Quang hợp", "vi": "Ánh sáng đỏ", "en": "Red light", "lo": "ແສງສີແດງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Ánh sáng nhìn thấy có bước sóng dài, khoảng 620–700 nm; được diệp lục hấp thụ mạnh nên có hiệu quả cao với quang hợp.", "dnen": "Visible light of long wavelength, about 620–700 nm; strongly absorbed by chlorophyll and highly effective for photosynthesis.", "dnlo": "", "nc": "Đèn LED đỏ – xanh được dùng trong nhà trồng cây.", "pb": "", "lq": "QH-03", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "HH-01", "chuong": "Hô hấp", "vi": "Hô hấp tế bào", "en": "Cellular respiration", "lo": "ການຫາຍໃຈລະດັບຈຸລັງ", "loai": "Thuần Lào", "tt": "Mời góp ý", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Quá trình phân giải chất hữu cơ đến CO₂ và H₂O, giải phóng năng lượng dự trữ dưới dạng ATP; gồm đường phân, chu trình Crep và chuỗi chuyền electron.", "dnen": "The breakdown of organic molecules to CO₂ and water, storing the released energy as ATP; comprises glycolysis, the Krebs cycle and the electron transport chain.", "dnlo": "ຂະບວນການຍ່ອຍສະຫຼາຍສານອິນຊີໃຫ້ເປັນ CO₂ ແລະ ນ້ຳ, ແລະ ເກັບພະລັງງານທີ່ປ່ອຍອອກມາໄວ້ໃນຮູບ ATP; ປະກອບດ້ວຍໄກລໂຄລາຍຊິສ, ວົງຈອນເຄຣບສ໌ (Krebs) ແລະ ລະບົບລຳລຽງເອເລັກຕຣອນ.", "nc": "Hạt đang nảy mầm có cường độ hô hấp tế bào rất cao.", "pb": "Khác “hô hấp” theo nghĩa thở (breathing) ở động vật.", "lq": "HH-02;HH-03;HH-05", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": "Quá trình phân giải chất hữu cơ thành CO₂ và nước, và tích năng lượng giải phóng ra dưới dạng ATP; gồm đường phân, chu trình Krebs và hệ vận chuyển electron."}, {"ma": "HH-02", "chuong": "Hô hấp", "vi": "Đường phân", "en": "Glycolysis", "lo": "ໄກລໂຄລາຍຊິສ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Giai đoạn đầu của hô hấp, diễn ra ở tế bào chất: một phân tử glucozơ bị phân giải thành hai phân tử axit piruvic, thu 2 ATP.", "dnen": "The first stage of respiration, in the cytosol, splitting one glucose into two pyruvate molecules with a net gain of 2 ATP.", "dnlo": "", "nc": "Đường phân xảy ra cả trong điều kiện có và không có oxi.", "pb": "", "lq": "HH-01;HH-03", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "HH-03", "chuong": "Hô hấp", "vi": "Lên men", "en": "Fermentation", "lo": "ການໝັກ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Con đường phân giải kị khí: axit piruvic chuyển thành rượu êtylic + CO₂ hoặc axit lactic; tạo rất ít ATP.", "dnen": "An anaerobic pathway in which pyruvate is converted to ethanol and CO₂ or to lactic acid, yielding very little ATP.", "dnlo": "", "nc": "Rễ cây bị ngập úng lâu ngày chuyển sang lên men.", "pb": "Khác hô hấp hiếu khí (có chuỗi chuyền electron, nhiều ATP).", "lq": "HH-01;HH-02", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "HH-04", "chuong": "Hô hấp", "vi": "Hô hấp sáng", "en": "Photorespiration", "lo": "ການຫາຍໃຈແສງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Quá trình hấp thụ O₂ và giải phóng CO₂ ngoài sáng ở thực vật C3 khi cường độ ánh sáng cao, CO₂ thấp, O₂ cao; do RuBisCO gắn O₂; đi qua lục lạp, peroxixom, ti thể; không tạo ATP.", "dnen": "Light-driven O₂ uptake and CO₂ release in C3 plants when CO₂ is low and O₂ high, caused by RuBisCO binding O₂; involves chloroplasts, peroxisomes and mitochondria and makes no ATP.", "dnlo": "", "nc": "Hô hấp sáng làm giảm năng suất của lúa vào những ngày nắng nóng.", "pb": "Không phải hô hấp tế bào; thực vật C4 hầu như không có hô hấp sáng.", "lq": "QH-05;QH-06", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "HH-05", "chuong": "Hô hấp", "vi": "Ti thể", "en": "Mitochondrion (số nhiều: mitochondria)", "lo": "ໄມໂຕຄອນເດຣຍ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Bào quan có màng kép, màng trong gấp nếp tạo mào; nơi diễn ra chu trình Crep và chuỗi chuyền electron của hô hấp hiếu khí.", "dnen": "A double-membrane organelle with an inner membrane folded into cristae; site of the Krebs cycle and electron transport in aerobic respiration.", "dnlo": "", "nc": "Tế bào hoạt động mạnh chứa nhiều ti thể.", "pb": "", "lq": "HH-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "ST-01", "chuong": "Sinh trưởng – phát triển", "vi": "Auxin", "en": "Auxin", "lo": "ອອກຊິນ", "loai": "Phiên âm – vay mượn", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Hoocmôn kích thích sinh trưởng, phổ biến là AIA; sinh ra chủ yếu ở đỉnh chồi và lá non; kích thích giãn tế bào, gây ưu thế ngọn, kích thích ra rễ.", "dnen": "A growth-promoting hormone, mainly IAA, made chiefly in shoot tips and young leaves; it promotes cell elongation, apical dominance and root initiation.", "dnlo": "", "nc": "Nhúng gốc cành giâm vào dung dịch auxin để cành ra rễ nhanh.", "pb": "", "lq": "ST-02;ST-04", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "ST-02", "chuong": "Sinh trưởng – phát triển", "vi": "Hướng sáng", "en": "Phototropism", "lo": "ການເຕີບໂຕເຂົ້າຫາແສງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Vận động sinh trưởng của cơ quan thực vật theo hướng của nguồn sáng; thân hướng sáng dương do auxin tập trung ở phía tối làm tế bào phía đó dài ra nhanh hơn.", "dnen": "Directional growth of a plant organ in response to light; shoots bend towards light because auxin accumulates on the shaded side.", "dnlo": "", "nc": "Cây trồng cạnh cửa sổ có ngọn uốn cong về phía ánh sáng.", "pb": "Từ Lào là cụm mô tả, cần người duyệt chọn thuật ngữ chuẩn.", "lq": "ST-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "ST-03", "chuong": "Sinh trưởng – phát triển", "vi": "Quang chu kì", "en": "Photoperiodism", "lo": "ຊ່ວງແສງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Sự ra hoa của cây phụ thuộc vào tương quan độ dài ngày và đêm; chia cây thành cây ngày ngắn, cây ngày dài, cây trung tính; liên quan sắc tố phitôcrôm.", "dnen": "The response of flowering to the relative lengths of day and night, classing plants as short-day, long-day or day-neutral; mediated by phytochrome.", "dnlo": "", "nc": "Thắp đèn ban đêm ở ruộng mía để ngăn cây ra hoa.", "pb": "ຊ່ວງແສງ có thể chỉ “độ dài chiếu sáng” (photoperiod), chưa phải “phản ứng quang chu kì” — cần duyệt.", "lq": "QH-08", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "ST-04", "chuong": "Sinh trưởng – phát triển", "vi": "Mô phân sinh", "en": "Meristem", "lo": "ເນື້ອເຍື່ອເຈລິນ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Nhóm tế bào chưa phân hóa, có khả năng phân chia liên tục; gồm mô phân sinh đỉnh, bên và lóng.", "dnen": "A region of undifferentiated cells capable of continuous division; includes apical, lateral and intercalary meristems.", "dnlo": "", "nc": "Mô phân sinh bên làm thân cây hai lá mầm to ra.", "pb": "", "lq": "ST-01", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}, {"ma": "ST-05", "chuong": "Sinh trưởng – phát triển", "vi": "Chiết cành", "en": "Air layering", "lo": "ການຕອນກິ່ງ", "loai": "Thuần Lào", "tt": "Mời góp ý", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Phương pháp nhân giống sinh dưỡng: khoanh vỏ và bó đất ẩm để cành ra rễ ngay trên cây mẹ, sau đó cắt rời đem trồng.", "dnen": "A method of vegetative propagation in which a stem is girdled and wrapped in moist medium so that it roots while still on the parent plant, then is cut off and planted.", "dnlo": "ວິທີຂະຫຍາຍພັນພືດແບບບໍ່ອາໄສເພດ: ຄວັ່ນເປືອກກິ່ງ ແລະ ຫຸ້ມດ້ວຍດິນຊຸ່ມ ເພື່ອໃຫ້ກິ່ງອອກຮາກໃນຂະນະທີ່ຍັງຕິດຢູ່ກັບຕົ້ນແມ່, ຈາກນັ້ນຈຶ່ງຕັດອອກໄປປູກ.", "nc": "Bưởi, nhãn, vải thường được nhân giống bằng chiết cành.", "pb": "Khác ghép cành (gắn hai cây với nhau).", "lq": "ST-06", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": "Cách nhân giống cây không qua sinh sản hữu tính: khoanh vỏ cành và bọc bằng đất ẩm để cành ra rễ trong khi vẫn gắn trên cây mẹ, sau đó mới cắt ra đem trồng."}, {"ma": "ST-06", "chuong": "Sinh trưởng – phát triển", "vi": "Ghép cành", "en": "Grafting", "lo": "ການຕໍ່ກິ່ງ", "loai": "Thuần Lào", "tt": "Chờ duyệt", "nguon": "Đề xuất (demo) – cần đối chiếu SGK Sinh học Lào", "dnvi": "Phương pháp nhân giống sinh dưỡng: gắn cành hoặc mắt ghép của cây này lên gốc ghép của cây khác để chúng liền thành một cây.", "dnen": "A method of vegetative propagation joining a scion from one plant onto the rootstock of another so they grow as one.", "dnlo": "", "nc": "Ghép cành xoài giống tốt lên gốc xoài dại.", "pb": "Khác chiết cành.", "lq": "ST-05", "anh": "", "nguonanh": "", "duyet": "", "ngay": "", "gclo": ""}];
+const COLS=[
+ ["ma","Mã","Mã khái niệm, duy nhất. Gợi ý: tiền tố chương + số (TN-01)."],
+ ["chuong","Chương/Chủ đề","Ví dụ: Trao đổi nước, Quang hợp…"],
+ ["vi","Thuật ngữ Việt","Một khái niệm một dòng; từ nhiều nghĩa thì tách dòng."],
+ ["en","Thuật ngữ Anh","Thuật ngữ chuẩn quốc tế, làm cầu nối."],
+ ["lo","Thuật ngữ Lào","Gõ bằng phông Unicode (Phetsarath OT, Noto Sans Lao)."],
+ ["loai","Loại thuật ngữ Lào","Thuần Lào / Phiên âm – vay mượn."],
+ ["tt","Trạng thái","Chờ duyệt / Đã duyệt / Cần sửa."],
+ ["nguon","Nguồn thuật ngữ Lào","SGK, giáo trình, từ điển đã đối chiếu."],
+ ["dnvi","Định nghĩa (Việt)","Ngắn, chính xác, 1–2 câu."],
+ ["dnen","Định nghĩa (Anh)","Tương đương định nghĩa tiếng Việt."],
+ ["dnlo","Định nghĩa (Lào)","Do người duyệt Lào viết hoặc hiệu đính."],
+ ["gclo","Dịch ngược (Việt)","Nghĩa tiếng Việt của câu Lào, để người không đọc được tiếng Lào kiểm tra."],
+ ["nc","Ngữ cảnh/Ví dụ","Câu ví dụ tự viết hoặc trích ngắn có nguồn."],
+ ["pb","Phân biệt/Dễ nhầm","Khái niệm hay bị nhầm và điểm khác."],
+ ["lq","Mã liên quan","Các mã cách nhau bằng dấu chấm phẩy."],
+ ["anh","Ảnh (tên file)","Ví dụ img/khi-khong.svg; ảnh gửi kèm khi đăng trang."],
+ ["nguonanh","Nguồn ảnh","Tự vẽ/tự chụp hoặc giấy phép mở (ghi rõ)."],
+ ["duyet","Người duyệt","Họ tên người duyệt phần tiếng Lào."],
+ ["ngay","Ngày duyệt","dd/mm/yyyy"]];
+const LBL={vi:"Tiếng Việt",en:"English",lo:"ລາວ"};
+const ST={"Đã duyệt":"#2c8a4b","Mời góp ý":"#2f6fb0","Chờ duyệt":"#d08a2c","Cần sửa":"#c0392b"};
+let data=SEED,lang="vi",chap="",stat="",cur=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/\s+/g," ").trim();
+const cls=l=>l==="lo"?"lo":"";
+try{const s=localStorage.getItem("tdsh-data");if(s){data=JSON.parse(s);$("#srcnote").textContent="Đang xem dữ liệu đã nhập trên trình duyệt này ("+data.length+" mục)."}}catch(e){}
+
+function bar(){
+  const ch=[...new Set(data.map(d=>d.chuong).filter(Boolean))];
+  $("#bar").innerHTML=[["","Tất cả"],...ch.map(c=>[c,c])].map(([v,t])=>`<button class="chip" data-c="${esc(v)}" aria-pressed="${v===chap}">${esc(t)}</button>`).join("")+
+  `<select id="st" aria-label="Trạng thái duyệt"><option value="">Mọi trạng thái</option>${Object.keys(ST).map(s=>`<option ${s===stat?"selected":""}>${s}</option>`).join("")}</select><span class="cnt" id="cnt"></span>`;
+}
+function rows(){
+  const q=fold($("#q").value),qr=$("#q").value.replace(/\s+/g,"");
+  return data.filter(d=>(!chap||d.chuong===chap)&&(!stat||d.tt===stat)&&(!q||fold(d.vi).includes(q)||fold(d.en).includes(q)||String(d.lo||"").replace(/\s+/g,"").includes(qr)||fold(d.ma).includes(q)))
+   .sort((a,b)=>String(a[lang]||"").localeCompare(String(b[lang]||""),lang));
+}
+function list(){
+  const r=rows(),o=["vi","en","lo"].filter(l=>l!==lang);
+  $("#cnt").textContent=r.length+" / "+data.length+" mục";
+  $("#list").innerHTML=r.length?r.map(d=>`<button class="it" data-m="${esc(d.ma)}" aria-current="${cur&&cur.ma===d.ma}"><b class="${cls(lang)}">${esc(d[lang]||"—")}</b><small><span class="dot" style="background:${ST[d.tt]||"#999"}"></span>${o.map(l=>`<span class="${cls(l)}">${esc(d[l]||"—")}</span>`).join(" · ")}</small></button>`).join(""):`<div class="empty">Không tìm thấy thuật ngữ phù hợp. Thử bỏ dấu, gõ tiếng Anh, hoặc chọn “Tất cả”.</div>`;
+}
+function card(d){
+  if(!d){$("#card").innerHTML=`<p class="ui" style="color:var(--mut)">Chọn một thuật ngữ trong danh sách để xem định nghĩa, ngữ cảnh và hình minh họa.</p>`;return}
+  const rel=String(d.lq||"").split(/[;,]/).map(s=>s.trim()).filter(Boolean).map(m=>data.find(x=>x.ma===m)).filter(Boolean);
+  const dd=(k,l,c)=>d[k]?`<dd class="${c||""}">${esc(d[k])}</dd>`:`<dd class="miss">Chưa có ${l} — chờ bổ sung.</dd>`;
+  $("#card").innerHTML=`<div class="meta ui"><span>${esc(d.ma)}</span><span>${esc(d.chuong)}</span><span class="badge" style="color:${ST[d.tt]||"inherit"}">● ${esc(d.tt||"Chưa rõ")}</span></div>
+  <div class="terms">${["vi","en","lo"].map(l=>`<div><span class="ui">${LBL[l]}</span><strong class="${cls(l)}">${esc(d[l]||"—")}</strong></div>`).join("")}</div>
+  <dl class="def"><dt class="ui">Định nghĩa</dt>${dd("dnvi","định nghĩa tiếng Việt")}
+  <dt class="ui">Definition</dt>${dd("dnen","định nghĩa tiếng Anh")}
+  <dt class="ui lo">ຄວາມໝາຍ</dt>${dd("dnlo","định nghĩa tiếng Lào","lo")}
+  ${d.gclo?`<dt class="ui">Dịch ngược</dt><dd style="font-size:15px;color:var(--mut)">${esc(d.gclo)}</dd>`:""}
+  <dt class="ui">Ngữ cảnh</dt>${dd("nc","ví dụ")}
+  ${d.pb?`<dt class="ui">Phân biệt</dt><dd>${esc(d.pb)}</dd>`:""}
+  ${rel.length?`<dt class="ui">Liên quan</dt><dd class="rel ui">${rel.map(x=>`<button class="chip" data-m="${esc(x.ma)}">${esc(x.vi)}</button>`).join("")}</dd>`:""}
+  <dt class="ui">Góp ý</dt><dd><a class="gyl" href="${fl(d)}" target="_blank" rel="noopener">Góp ý thuật ngữ này ↗</a></dd>
+  <dt class="ui">Thuật ngữ Lào</dt><dd class="ui" style="font-size:14px">${esc(d.loai||"—")} · Nguồn: ${esc(d.nguon||"chưa ghi")}<br>Người duyệt: ${esc(d.duyet||"chưa có")}${d.ngay?" · "+esc(d.ngay):""}</dd></dl>
+  ${d.anh?`<figure><img src="${esc(d.anh)}" alt="Hình minh họa: ${esc(d.vi)}" loading="lazy"><figcaption class="ui">${esc(d.nguonanh||"Chưa ghi nguồn ảnh")}</figcaption></figure>`:""}`;
+}
+function open(m,push){
+  cur=data.find(d=>d.ma===m)||null;card(cur);list();
+  if(cur&&push&&/^[A-Za-z0-9-]+$/.test(cur.ma))history.replaceState(null,"","#"+cur.ma);
+  if(cur&&push&&innerWidth<=820)$("#card").scrollIntoView({behavior:"smooth"});
+}
+function review(){
+  const r=data.filter(d=>d.tt==="Mời góp ý").sort((a,b)=>a.ma.localeCompare(b.ma));
+  $("#gop-y").hidden=!r.length;
+  $("#rvl").innerHTML=r.map(d=>`<article class="rvi" id="gy-${esc(d.ma)}" data-comment-target><h3><span>${esc(d.vi)}</span><small class="ui">${esc(d.ma)} · ${esc(d.en)} · <span class="lo">${esc(d.lo)}</span></small></h3>
+  <p><span class="k ui">English (bản gốc)</span>${esc(d.dnen)}</p>
+  <p><span class="k ui">ລາວ (bản dịch thử)</span><span class="lo">${esc(d.dnlo)}</span></p>
+  <p><span class="k ui">Dịch ngược sang tiếng Việt</span>${esc(d.gclo)}</p>
+  <a class="gyl" href="${fl(d)}" target="_blank" rel="noopener">Góp ý mục này ↗</a></article>`).join("");
+}
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLScU9NGpNBwq9eN1Ot9BbDKFq2PuXaeQEZUaJAfaO_R9nZ5nJg/viewform?usp=pp_url&entry.1549269006=";
+const fl=d=>esc(FORM+encodeURIComponent(d.ma+" – "+d.vi));
+function render(){bar();list();card(cur);review()}
+
+$("#q").addEventListener("input",list);
+$(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));list()});
+$("#bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chap=b.dataset.c;render()});
+$("#bar").addEventListener("change",e=>{if(e.target.id==="st"){stat=e.target.value;list()}});
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)open(b.dataset.m,true)});
+$("#card").addEventListener("click",e=>{const b=e.target.closest(".chip[data-m]");if(b)open(b.dataset.m,true)});
+addEventListener("hashchange",()=>open(location.hash.slice(1),false));
+$("#cols").innerHTML=COLS.map(c=>`<tr><td><b>${esc(c[1])}</b></td><td>${esc(c[2])}</td></tr>`).join("");
+
+const msg=t=>$("#msg").textContent=t;
+function fromRows(rs){
+  const out=rs.map(r=>{const o={};for(const [k,l] of COLS){const key=Object.keys(r).find(h=>fold(h)===fold(l));o[k]=key!=null?String(r[key]??"").trim():""}return o}).filter(o=>o.vi||o.en||o.lo);
+  out.forEach((o,i)=>{if(!o.ma)o.ma="M-"+(i+1)});return out;
+}
+$("#file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    if(typeof XLSX==="undefined")throw new Error("Chưa tải được thư viện đọc Excel; thử lại hoặc dùng file CSV UTF-8.");
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+    const ws=wb.Sheets[wb.SheetNames.find(n=>fold(n).includes("tu dien"))||wb.SheetNames[0]];
+    const d=fromRows(XLSX.utils.sheet_to_json(ws,{defval:""}));
+    if(!d.length)throw new Error("Không đọc được dòng nào. Kiểm tra tên cột ở dòng đầu tiên.");
+    data=d;cur=null;chap="";stat="";
+    try{localStorage.setItem("tdsh-data",JSON.stringify(d))}catch(e){}
+    $("#srcnote").textContent="Đang xem dữ liệu đã nhập trên trình duyệt này ("+d.length+" mục).";
+    render();msg("Đã nhập "+d.length+" mục từ "+f.name+".");
+  }catch(err){msg("Lỗi: "+err.message)}
+  e.target.value="";
+});
+$("#reset").addEventListener("click",()=>{data=SEED;cur=null;chap="";stat="";try{localStorage.removeItem("tdsh-data")}catch(e){}$("#srcnote").textContent="Dữ liệu mẫu (demo, "+SEED.length+" mục). Thuật ngữ tiếng Lào là bản đề xuất, chưa được người bản ngữ duyệt.";render();msg("Đã khôi phục dữ liệu mẫu.")});
+$("#copy").addEventListener("click",async()=>{
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv=[COLS.map(c=>q(c[1])).join(","),...data.map(d=>COLS.map(c=>q(d[c[0]])).join(","))].join("\n");
+  const ta=$("#csvout");ta.value=csv;ta.hidden=false;
+  try{await navigator.clipboard.writeText(csv);msg("Đã sao chép "+data.length+" mục. Dán vào Excel hoặc Google Sheets.")}catch(e){ta.select();msg("Không sao chép tự động được — hãy bôi đen ô bên dưới và sao chép.")}
+});
+
+render();
+if(location.hash)open(location.hash.slice(1),false);else open(rows()[0]?.ma,false);
+}
+</script>
+</body>
+</html>
