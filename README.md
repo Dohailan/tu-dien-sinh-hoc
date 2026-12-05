@@ -10,10 +10,28 @@ Từ điển tra cứu thuật ngữ Sinh học (hiện tại: Sinh lý thực v
 - Phần tiếng Lào đang trong giai đoạn duyệt; mục có trạng thái "Chờ duyệt" hoặc "Mời góp ý" chưa được người bản ngữ xác nhận.
 - Góp ý: dùng nút "Góp ý" ở từng thuật ngữ trên trang tra cứu.
 
+## Cách cập nhật dữ liệu
+
+Toàn bộ thuật ngữ nằm trong file **`tu-dien.xlsx`**. Trang tra cứu đọc thẳng từ file này.
+
+1. Tải `tu-dien.xlsx` về máy (bấm vào file → nút Download), mở bằng Excel, thêm hoặc sửa thuật ngữ.
+2. Giữ nguyên **tên file** `tu-dien.xlsx`, tên trang tính **"Từ điển"** và **tên các cột ở dòng 1**.
+3. Trên GitHub: **Add file → Upload files** → kéo file `tu-dien.xlsx` vào → **Commit changes**.
+4. Khoảng 1–2 phút sau, tải lại trang tra cứu (Ctrl+F5) để thấy dữ liệu mới.
+
+**Thêm hình minh họa:** vào thư mục `img` → **Add file → Upload files** → tải ảnh lên (tên file không dấu, không khoảng trắng, ví dụ `khi-khong.jpg`). Trong Excel, cột "Ảnh (tên file)" ghi `img/khi-khong.jpg`, cột "Nguồn ảnh" ghi nguồn.
+
+**Lưu ý khi nhập liệu**
+- Mỗi dòng là **một khái niệm**; từ nhiều nghĩa thì tách thành nhiều dòng, nhiều mã.
+- Mã (cột "Mã") không trùng nhau; chỉ dùng chữ không dấu, số và dấu gạch ngang (ví dụ `TN-01`).
+- Tiếng Lào gõ bằng phông Unicode (Phetsarath OT, Saysettha OT Unicode, Noto Sans Lao).
+- Cột "Trạng thái" chỉ dùng: Chờ duyệt / Mời góp ý / Đã duyệt / Cần sửa. Mục "Mời góp ý" được đưa lên phần "Bản dịch thử – mời góp ý" của trang.
+- Nếu trang hiện dòng "Không đọc được tu-dien.xlsx", hãy kiểm tra lại tên file, tên trang tính và tên cột.
+
 ## Các tệp
 
 | Tệp | Nội dung |
 |---|---|
-| `index.html` | Trang tra cứu (dữ liệu nằm trong trang) |
+| `tu-dien.xlsx` | Dữ liệu thuật ngữ (sửa file này để cập nhật từ điển) |
+| `index.html` | Trang tra cứu |
 | `img/` | Hình minh họa |
-| `Mau nhap lieu tu dien sinh hoc Viet Anh Lao.xlsx` | Dữ liệu thuật ngữ dạng Excel, dùng để biên soạn và cập nhật |

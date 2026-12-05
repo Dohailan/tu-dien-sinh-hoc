@@ -45,7 +45,7 @@ button,input,select{font:inherit;font-size:16px}
       <button data-l="vi" aria-pressed="true">Việt</button><button data-l="en" aria-pressed="false">English</button><button data-l="lo" aria-pressed="false" class="lo">ລາວ</button>
     </div>
   </div>
-  <div class="note ui" id="srcnote">Dữ liệu mẫu (demo, 33 mục). Thuật ngữ tiếng Lào là bản đề xuất, chưa được người bản ngữ duyệt.</div>
+  <div class="note ui" id="srcnote">Đang tải dữ liệu…</div>
 </header>
 
 <style>
@@ -109,32 +109,13 @@ figcaption{font-size:13px;color:var(--mut)}
 </section>
 
 <style>
-.data{background:var(--leaf2);padding:clamp(24px,4vw,48px) max(5vw,16px)}
-.data h2{margin:0 0 6px;font-size:26px}
-.data .row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.btn{min-height:44px;border-radius:9px;border:1px solid var(--leaf);background:var(--leaf);color:#fff;padding:0 16px;cursor:pointer}
-.btn.alt{background:var(--card);color:var(--leaf)}
-.msg{font-size:14px;color:var(--och);min-height:1.4em}
-table{border-collapse:collapse;width:100%;max-width:1100px;font-size:14px;background:var(--card)}
-th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-th{background:var(--leaf);color:#fff;font-weight:600}
-#notesout,#csvout{width:100%;max-width:1100px;height:140px;font:13px/1.4 ui-monospace,monospace;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.foot{background:var(--leaf2);padding:24px max(5vw,16px);font-size:14px;color:var(--mut)}
+.foot a{color:var(--leaf)}
 </style>
-<section class="data ui" id="du-lieu">
-  <h2>Quản lý dữ liệu</h2>
-  <p>Điền thuật ngữ vào file Excel mẫu (đúng tên cột như bảng dưới), rồi chọn file để xem trước trên trình duyệt này. Muốn cập nhật cho mọi người cùng xem, gửi file cho Claude để đăng lại trang.</p>
-  <div class="row">
-    <label class="btn" for="file" style="display:inline-flex;align-items:center">Nhập file Excel / CSV</label>
-    <input id="file" type="file" accept=".xlsx,.xls,.csv" hidden>
-    <button class="btn alt" id="reset">Khôi phục dữ liệu mẫu</button>
-    <button class="btn alt" id="copy">Sao chép dữ liệu dạng CSV</button>
-  </div>
-  <div class="msg" id="msg"></div>
-  <textarea id="csvout" hidden readonly aria-label="Dữ liệu CSV"></textarea>
-  <h3>Các cột dữ liệu</h3>
-  <table class="stack"><thead><tr><th>Tên cột</th><th>Nội dung</th></tr></thead><tbody id="cols"></tbody></table>
-</section>
+<footer class="foot ui">
+  <p id="dinfo">Đang tải dữ liệu…</p>
+  <p>Người phụ trách: TS. Đỗ Hải Lan, Khoa KHTN–CN, Trường Đại học Tây Bắc · Dữ liệu: <a href="tu-dien.xlsx">tu-dien.xlsx</a> · <a href="https://github.com/Dohailan/tu-dien-sinh-hoc">Kho trên GitHub</a></p>
+</footer>
 
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
@@ -165,12 +146,11 @@ const COLS=[
  ["ngay","Ngày duyệt","dd/mm/yyyy"]];
 const LBL={vi:"Tiếng Việt",en:"English",lo:"ລາວ"};
 const ST={"Đã duyệt":"#2c8a4b","Mời góp ý":"#2f6fb0","Chờ duyệt":"#d08a2c","Cần sửa":"#c0392b"};
-let data=SEED,lang="vi",chap="",stat="",cur=null;
+let data=[],lang="vi",chap="",stat="",cur=null;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/\s+/g," ").trim();
 const cls=l=>l==="lo"?"lo":"";
-try{const s=localStorage.getItem("tdsh-data");if(s){data=JSON.parse(s);$("#srcnote").textContent="Đang xem dữ liệu đã nhập trên trình duyệt này ("+data.length+" mục)."}}catch(e){}
 
 function bar(){
   const ch=[...new Set(data.map(d=>d.chuong).filter(Boolean))];
@@ -204,7 +184,7 @@ function card(d){
   <dt class="ui">Thuật ngữ Lào</dt><dd class="ui" style="font-size:14px">${esc(d.loai||"—")} · Nguồn: ${esc(d.nguon||"chưa ghi")}<br>Người duyệt: ${esc(d.duyet||"chưa có")}${d.ngay?" · "+esc(d.ngay):""}</dd></dl>
   ${d.anh?`<figure><img src="${esc(d.anh)}" alt="Hình minh họa: ${esc(d.vi)}" loading="lazy"><figcaption class="ui">${esc(d.nguonanh||"Chưa ghi nguồn ảnh")}</figcaption></figure>`:""}`;
 }
-function open(m,push){
+function openT(m,push){
   cur=data.find(d=>d.ma===m)||null;card(cur);list();
   if(cur&&push&&/^[A-Za-z0-9-]+$/.test(cur.ma))history.replaceState(null,"","#"+cur.ma);
   if(cur&&push&&innerWidth<=820)$("#card").scrollIntoView({behavior:"smooth"});
@@ -226,41 +206,35 @@ $("#q").addEventListener("input",list);
 $(".seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lang=b.dataset.l;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));list()});
 $("#bar").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;chap=b.dataset.c;render()});
 $("#bar").addEventListener("change",e=>{if(e.target.id==="st"){stat=e.target.value;list()}});
-$("#list").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)open(b.dataset.m,true)});
-$("#card").addEventListener("click",e=>{const b=e.target.closest(".chip[data-m]");if(b)open(b.dataset.m,true)});
-addEventListener("hashchange",()=>open(location.hash.slice(1),false));
-$("#cols").innerHTML=COLS.map(c=>`<tr><td><b>${esc(c[1])}</b></td><td>${esc(c[2])}</td></tr>`).join("");
-
-const msg=t=>$("#msg").textContent=t;
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)openT(b.dataset.m,true)});
+$("#card").addEventListener("click",e=>{const b=e.target.closest(".chip[data-m]");if(b)openT(b.dataset.m,true)});
+addEventListener("hashchange",()=>openT(location.hash.slice(1),false));
 function fromRows(rs){
   const out=rs.map(r=>{const o={};for(const [k,l] of COLS){const key=Object.keys(r).find(h=>fold(h)===fold(l));o[k]=key!=null?String(r[key]??"").trim():""}return o}).filter(o=>o.vi||o.en||o.lo);
   out.forEach((o,i)=>{if(!o.ma)o.ma="M-"+(i+1)});return out;
 }
-$("#file").addEventListener("change",async e=>{
-  const f=e.target.files[0];if(!f)return;
+function note(src){
+  const nd=data.filter(d=>d.tt!=="Đã duyệt").length;
+  $("#srcnote").textContent=data.length+" thuật ngữ"+(nd?` · ${nd} mục tiếng Lào chưa được người bản ngữ duyệt`:" · tất cả đã được duyệt");
+  $("#dinfo").textContent=src;
+}
+function start(){render();if(location.hash)openT(location.hash.slice(1),false);else openT(rows()[0]?.ma,false)}
+(async()=>{
   try{
-    if(typeof XLSX==="undefined")throw new Error("Chưa tải được thư viện đọc Excel; thử lại hoặc dùng file CSV UTF-8.");
-    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+    if(typeof XLSX==="undefined")throw new Error("thư viện đọc Excel chưa tải được");
+    const r=await fetch("tu-dien.xlsx",{cache:"no-cache"});
+    if(!r.ok)throw new Error("không tìm thấy tu-dien.xlsx");
+    const wb=XLSX.read(await r.arrayBuffer(),{type:"array"});
     const ws=wb.Sheets[wb.SheetNames.find(n=>fold(n).includes("tu dien"))||wb.SheetNames[0]];
-    const d=fromRows(XLSX.utils.sheet_to_json(ws,{defval:""}));
-    if(!d.length)throw new Error("Không đọc được dòng nào. Kiểm tra tên cột ở dòng đầu tiên.");
-    data=d;cur=null;chap="";stat="";
-    try{localStorage.setItem("tdsh-data",JSON.stringify(d))}catch(e){}
-    $("#srcnote").textContent="Đang xem dữ liệu đã nhập trên trình duyệt này ("+d.length+" mục).";
-    render();msg("Đã nhập "+d.length+" mục từ "+f.name+".");
-  }catch(err){msg("Lỗi: "+err.message)}
-  e.target.value="";
-});
-$("#reset").addEventListener("click",()=>{data=SEED;cur=null;chap="";stat="";try{localStorage.removeItem("tdsh-data")}catch(e){}$("#srcnote").textContent="Dữ liệu mẫu (demo, "+SEED.length+" mục). Thuật ngữ tiếng Lào là bản đề xuất, chưa được người bản ngữ duyệt.";render();msg("Đã khôi phục dữ liệu mẫu.")});
-$("#copy").addEventListener("click",async()=>{
-  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const csv=[COLS.map(c=>q(c[1])).join(","),...data.map(d=>COLS.map(c=>q(d[c[0]])).join(","))].join("\n");
-  const ta=$("#csvout");ta.value=csv;ta.hidden=false;
-  try{await navigator.clipboard.writeText(csv);msg("Đã sao chép "+data.length+" mục. Dán vào Excel hoặc Google Sheets.")}catch(e){ta.select();msg("Không sao chép tự động được — hãy bôi đen ô bên dưới và sao chép.")}
-});
-
-render();
-if(location.hash)open(location.hash.slice(1),false);else open(rows()[0]?.ma,false);
+    const d=fromRows(XLSX.utils.sheet_to_json(ws,{defval:"",raw:false}));
+    if(!d.length)throw new Error("file Excel không có dòng dữ liệu hợp lệ — kiểm tra tên cột ở dòng đầu");
+    data=d;const lm=r.headers.get("last-modified");
+    note("Dữ liệu đọc từ tu-dien.xlsx"+(lm?", cập nhật "+new Date(lm).toLocaleDateString("vi-VN"):"")+".");
+  }catch(err){
+    data=SEED;note("Không đọc được tu-dien.xlsx ("+err.message+"), đang hiện bản dữ liệu dự phòng trong trang.");
+  }
+  start();
+})();
 }
 </script>
 </body>
