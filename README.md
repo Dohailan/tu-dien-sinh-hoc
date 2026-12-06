@@ -4,7 +4,7 @@ Vietnamese – English – Lao Biology Dictionary · ວັດຈະນານຸ
 
 **Tra cứu trực tuyến:** https://dohailan.github.io/tu-dien-sinh-hoc/
 
-Từ điển tra cứu thuật ngữ Sinh học (hiện tại: Sinh lý thực vật) theo ba ngôn ngữ. Mỗi thuật ngữ là một khái niệm, tiếng Anh làm cầu nối khi biên soạn.
+Từ điển tra cứu thuật ngữ Sinh học (nhiều học phần; hiện có: Sinh lý thực vật) theo ba ngôn ngữ. Mỗi thuật ngữ là một khái niệm, tiếng Anh làm cầu nối khi biên soạn.
 
 - Người phụ trách: TS. Đỗ Hải Lan, Khoa KHTN–CN, Trường Đại học Tây Bắc
 - Phần tiếng Lào đang trong giai đoạn duyệt; mục có trạng thái "Chờ duyệt" hoặc "Mời góp ý" chưa được người bản ngữ xác nhận.
@@ -23,7 +23,8 @@ Toàn bộ thuật ngữ nằm trong file **`tu-dien.xlsx`**. Trang tra cứu đ
 
 **Lưu ý khi nhập liệu**
 - Mỗi dòng là **một khái niệm**; từ nhiều nghĩa thì tách thành nhiều dòng, nhiều mã.
-- Mã (cột "Mã") không trùng nhau; chỉ dùng chữ không dấu, số và dấu gạch ngang (ví dụ `TN-01`).
+- Cột "Học phần" ghi tên học phần; thuật ngữ dùng chung cho nhiều học phần thì giữ một dòng, ghi các học phần cách nhau bằng dấu chấm phẩy (ví dụ: Sinh lý thực vật; Tế bào học).
+Mã (cột "Mã") không trùng nhau; chỉ dùng chữ không dấu, số và dấu gạch ngang (ví dụ `TN-01`).
 - Tiếng Lào gõ bằng phông Unicode (Phetsarath OT, Saysettha OT Unicode, Noto Sans Lao).
 - Cột "Trạng thái" chỉ dùng: Chờ duyệt / Mời góp ý / Đã duyệt / Cần sửa. Mục "Mời góp ý" được đưa lên phần "Bản dịch thử – mời góp ý" của trang.
 - Nếu trang hiện dòng "Không đọc được tu-dien.xlsx", hãy kiểm tra lại tên file, tên trang tính và tên cột.
